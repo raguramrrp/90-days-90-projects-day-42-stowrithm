@@ -60,22 +60,18 @@ const SingleCameraHousing: React.FC<{
 
       {/* Angled camera head aimed straight at target */}
       <group quaternion={headQuat}>
-        {/* Main bullet housing */}
         <mesh castShadow>
           <boxGeometry args={[0.32, 0.26, 0.58]} />
           <meshStandardMaterial color={active ? '#f59e0b' : '#e2e8f0'} roughness={0.35} metalness={0.45} />
         </mesh>
-        {/* Top weather hood visor */}
         <mesh position={[0, 0.15, -0.08]}>
           <boxGeometry args={[0.36, 0.04, 0.68]} />
           <meshStandardMaterial color="#1e293b" roughness={0.45} metalness={0.6} />
         </mesh>
-        {/* Front glass optics ring */}
         <mesh position={[0, 0, -0.3]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.1, 0.1, 0.06, 14]} />
           <meshStandardMaterial color="#0b1220" roughness={0.1} metalness={0.95} />
         </mesh>
-        {/* Blinking REC status LED */}
         <mesh position={[0.1, 0.08, -0.295]}>
           <sphereGeometry args={[0.028, 8, 8]} />
           <meshStandardMaterial
@@ -102,8 +98,9 @@ export const CctvCameraModels: React.FC<{
 ));
 
 /**
- * Renders 4 (2×2 Quad) or 8 (4×2 Wall) simultaneous REAL live angled 3D camera feeds
- * from a SINGLE scene graph and SINGLE WebGL context using scissor viewports!
+ * Round-robin time-sliced multi-camera renderer:
+ * Renders ONE angled camera tile per frame into its scissor rect (with preserveDrawingBuffer=true),
+ * delivering smooth real-time 4-cam or 8-cam security feeds at 8× lower GPU/CPU cost!
  */
 export const MultiCamScissorRenderer: React.FC<{
   cameras: WarehouseCamera[];
@@ -111,53 +108,71 @@ export const MultiCamScissorRenderer: React.FC<{
   rows: number;
 }> = ({ cameras, cols, rows }) => {
   const { gl, scene, size } = useThree();
+  const rrIndex = useRef(0);
+  const initialized = useRef(false);
 
   const camObjs = useMemo(() => {
     return cameras.map((cfg) => {
       const p = new THREE.PerspectiveCamera(cfg.fov, 16 / 9, 0.4, 240);
       p.position.set(...cfg.position);
       p.lookAt(...cfg.target);
+      p.updateMatrixWorld(true);
       return p;
     });
   }, [cameras]);
 
   useEffect(() => {
+    initialized.current = false;
+    rrIndex.current = 0;
     return () => {
       gl.setScissorTest(false);
+      gl.setViewport(0, 0, size.width, size.height);
     };
-  }, [gl]);
+  }, [gl, size.width, size.height, cols, rows]);
 
   useFrame(() => {
+    if (camObjs.length === 0) return;
     const prevAutoClear = gl.autoClear;
+    const prevShadowAuto = gl.shadowMap.autoUpdate;
     gl.autoClear = false;
-    gl.setScissorTest(true);
+    gl.setClearColor('#08101d', 1);
 
-    const w = size.width;
-    const h = size.height;
+    const w = Math.max(1, size.width);
+    const h = Math.max(1, size.height);
     const cellW = w / cols;
     const cellH = h / rows;
 
-    gl.clear();
-
-    for (let i = 0; i < camObjs.length; i++) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      const x = Math.floor(col * cellW);
-      // WebGL Y origin is bottom-left!
-      const y = Math.floor(h - (row + 1) * cellH);
-      const cw = Math.ceil(cellW);
-      const ch = Math.ceil(cellH);
-
-      const cam = camObjs[i];
-      cam.aspect = Math.max(0.1, cw / Math.max(1, ch));
-      cam.updateProjectionMatrix();
-
-      gl.setViewport(x, y, cw, ch);
-      gl.setScissor(x, y, cw, ch);
-      gl.clearDepth();
-      gl.render(scene, cam);
+    if (!initialized.current) {
+      initialized.current = true;
+      gl.setScissorTest(false);
+      gl.setViewport(0, 0, w, h);
+      gl.clear(true, true, true);
     }
 
+    const i = rrIndex.current % camObjs.length;
+    rrIndex.current = (i + 1) % camObjs.length;
+
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = Math.floor(col * cellW);
+    const y = Math.floor(h - (row + 1) * cellH);
+    const cw = Math.max(1, Math.ceil(cellW));
+    const ch = Math.max(1, Math.ceil(cellH));
+
+    const cam = camObjs[i];
+    cam.aspect = Math.max(0.1, cw / ch);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld(true);
+
+    // Refresh shadows only on CAM-01 cycle for smooth throughput
+    gl.shadowMap.autoUpdate = i === 0 ? prevShadowAuto : false;
+    gl.setScissorTest(true);
+    gl.setViewport(x, y, cw, ch);
+    gl.setScissor(x, y, cw, ch);
+    gl.clear(true, true, false);
+    gl.render(scene, cam);
+
+    gl.shadowMap.autoUpdate = prevShadowAuto;
     gl.setScissorTest(false);
     gl.setViewport(0, 0, w, h);
     gl.autoClear = prevAutoClear;
@@ -166,7 +181,7 @@ export const MultiCamScissorRenderer: React.FC<{
   return null;
 };
 
-/** Authentic industrial CCTV OSD overlay for active single angled camera view */
+/** Authentic industrial CCTV OSD overlay for active single fixed angled camera view */
 export const CctvOsdOverlay: React.FC<{
   camera: WarehouseCamera;
   nightVision: boolean;
@@ -184,7 +199,6 @@ export const CctvOsdOverlay: React.FC<{
 
   return (
     <div className="pointer-events-none absolute inset-0 z-20">
-      {/* Subtle Night-Vision / IR green tint when enabled */}
       {nightVision && (
         <div
           className="absolute inset-0"
@@ -195,20 +209,17 @@ export const CctvOsdOverlay: React.FC<{
         />
       )}
 
-      {/* Corner camera reticle brackets */}
       <div className="absolute top-14 left-4 w-6 h-6 border-t-2 border-l-2 border-amber-400/70" />
       <div className="absolute top-14 right-4 w-6 h-6 border-t-2 border-r-2 border-amber-400/70" />
       <div className="absolute bottom-14 left-4 w-6 h-6 border-b-2 border-l-2 border-amber-400/70" />
       <div className="absolute bottom-14 right-4 w-6 h-6 border-b-2 border-r-2 border-amber-400/70" />
 
-      {/* Top-left REC + camera identity */}
       <div className="absolute top-16 left-7 flex items-center gap-2 px-2.5 py-1 rounded bg-black/65 border border-white/15 backdrop-blur-sm">
         <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
         <span className="mono-num text-[11px] font-bold text-white">{camera.id}</span>
         <span className="text-[10.5px] text-slate-300 font-medium">{camera.label}</span>
       </div>
 
-      {/* Top-right live timestamp + mode */}
       <div className="absolute top-16 right-7 flex items-center gap-2 px-2.5 py-1 rounded bg-black/65 border border-white/15 backdrop-blur-sm mono-num text-[10.5px] text-emerald-300">
         <span className="text-amber-300">FIXED</span>
         <span className="text-slate-500">|</span>
@@ -217,7 +228,6 @@ export const CctvOsdOverlay: React.FC<{
         <span className="text-white">{clock}</span>
       </div>
 
-      {/* Bottom control strip (clickable) */}
       <div className="pointer-events-auto absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-[#070c16]/90 border border-slate-700/80 backdrop-blur-md shadow-2xl">
         <button
           type="button"

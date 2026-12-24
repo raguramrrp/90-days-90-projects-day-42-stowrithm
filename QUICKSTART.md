@@ -2,7 +2,7 @@
 
 ## Option 1: One-Click Windows Setup
 
-1. Double-click `setup.bat` (creates Python 3.12 virtualenv, installs backend & frontend dependencies, initializes database & baseline planning dataset).
+1. Double-click `setup.bat` (creates Python 3.12 virtualenv, installs backend & frontend dependencies, copies `.env.example` to `.env`, and initializes the database).
 2. Double-click `run.bat` (starts FastAPI backend on `http://127.0.0.1:8000` and Vite frontend on `http://localhost:5173`).
 3. Open `http://localhost:5173` in your browser.
 
@@ -24,22 +24,20 @@ npm install
 npm run dev -- --port 5173
 ```
 
-## Local Accounts (RBAC)
+## Role-Based Access Control (RBAC)
 
-Password for all local seeded accounts: `Stowrithm@2026`
+Configure `SECRET_KEY`, `DATABASE_URL`, and account credentials in your local `.env` file before deploying beyond localhost. Six role tiers are supported:
 
-| Role | Email | Permissions |
-|------|-------|-------------|
-| Administrator | `admin@stowrithm.local` | Full facility, configuration, and user administration |
-| Warehouse Manager | `manager@stowrithm.local` | Approve plans, manage zones, racks, and capacity |
-| Inventory Manager | `inventory@stowrithm.local` | Register products, manage stock and replenishment |
-| Optimization Analyst | `analyst@stowrithm.local` | Demand analytics, run OR-Tools optimization, what-if comparisons |
-| Warehouse Operator | `operator@stowrithm.local` | Confirm relocations and complete vehicle tasks |
-| Viewer | `viewer@stowrithm.local` | Read-only operational access |
+| Role | Access Scope |
+|------|--------------|
+| Administrator | Full facility, configuration, security, and user administration |
+| Warehouse Manager | Approve plans, manage zones, racks, LOTO locks, and dual approvals |
+| Inventory Manager | Register products, manage stock, ASN receipts, and replenishment |
+| Optimization Analyst | Demand analytics, OR-Tools optimization, what-if comparisons |
+| Warehouse Operator | Confirm relocations, complete tasks, operate standard controls |
+| Viewer | Read-only operational access |
 
-> Change credentials and `SECRET_KEY` before deploying outside local development.
-
-## Automated Tests
+## Automated Verification
 ```powershell
 test.bat
 ```

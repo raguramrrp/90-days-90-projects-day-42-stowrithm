@@ -2175,7 +2175,7 @@ export const Warehouse3D: React.FC<Warehouse3DProps> = ({
 
       {/* Compact keyboard hint badge */}
       {!cameraWallMode && !activeCam && (
-      <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 hidden xl:flex items-center gap-2 px-3 py-1 rounded-lg bg-[#090f1c]/88 border border-slate-700/60 text-[10px] text-slate-400 backdrop-blur-md pointer-events-none whitespace-nowrap">
+      <div className="absolute bottom-3 left-[216px] hidden xl:flex items-center gap-2 px-3 py-1 rounded-lg bg-[#090f1c]/95 border border-slate-700/70 text-[10px] text-slate-300 backdrop-blur-md pointer-events-none whitespace-nowrap shadow-lg">
         <Layers className="w-3 h-3 text-amber-400" />
         <span>
           <strong className="mono-num text-slate-200">Space</strong> Run/Pause •{' '}
