@@ -158,12 +158,6 @@ Measured from the deterministic seeded dataset (`40 SKUs`, `192 storage location
 
 ---
 
-## Resume Keywords & Learning Outcomes
-
-`Operations Research` · `Google OR-Tools CP-SAT` · `FastAPI` · `React Three Fiber` · `Three.js` · `A* Pathfinding` · `2-Opt Routing` · `ABC/XYZ Analysis` · `Market-Basket Affinity` · `SQLAlchemy 2.0` · `PostgreSQL` · `RBAC / JWT` · `Docker` · `Transactional Inventory Systems`
-
----
-
 ## License
 
 MIT License — see [LICENSE](LICENSE).
