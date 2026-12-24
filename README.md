@@ -4,7 +4,7 @@ STOWRITHM is a full-stack warehouse intelligence, optimization, and autonomous c
 
 ---
 
-## Platform Showcase (16:9)
+## Platform Showcase 
 
 ### 1. Operations Cockpit & 3D Cutaway Twin (`/warehouse`)
 ![STOWRITHM Operations Cockpit and 3D Warehouse Twin](screenshots/01-warehouse-overview.png)
