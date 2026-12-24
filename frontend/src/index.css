@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --surface-canvas: #070c16;
+    --surface-panel: #0c1424;
+    --surface-elevated: #121c30;
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.24);
+    --accent-amber: #f59e0b;
+    --density-pad: 1rem;
+    --density-gap: 1rem;
+    --row-py: 0.625rem;
+  }
+
+  [data-density='compact'] {
+    --density-pad: 0.7rem;
+    --density-gap: 0.65rem;
+    --row-py: 0.375rem;
+  }
+
+  html, body, #root {
+    height: 100%;
+    background-color: var(--surface-canvas);
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  * {
+    border-color: var(--border-subtle);
+  }
+}
+
+/* Matte industrial control-room background — no heavy competing glows */
+.app-bg {
+  background-color: var(--surface-canvas);
+  background-image:
+    radial-gradient(ellipse 65% 40% at 50% -10%, rgba(30, 58, 108, 0.18), transparent 70%),
+    linear-gradient(180deg, #070c16 0%, #09101d 100%);
+}
+
+/* Crisp matte elevated surface */
+.glass-card {
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.glass-card-hover {
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.glass-card-hover:hover {
+  border-color: rgba(245, 158, 11, 0.35);
+  background-color: #0e1729;
+}
+
+.amber-btn {
+  background-color: #f59e0b;
+  color: #090e19;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(251, 191, 36, 0.25) inset;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+}
+
+.amber-btn:hover {
+  background-color: #fbbf24;
+}
+
+.amber-btn:active {
+  transform: translateY(1px);
+}
+
+.nav-active {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  box-shadow: inset 2px 0 0 #f59e0b;
+}
+
+/* Segmented control container */
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 0.6rem;
+  background-color: rgba(7, 12, 22, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  backdrop-filter: blur(8px);
+}
+
+/* Matte skeleton shimmer for loading states */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.55) 25%,
+    rgba(51, 65, 85, 0.55) 50%,
+    rgba(30, 41, 59, 0.55) 75%
+  );
+  background-size: 200% 100%;
+  animation: skel 1.3s ease-in-out infinite;
+  border-radius: 0.45rem;
+}
+
+@keyframes skel {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Compact density helpers */
+[data-density='compact'] table td,
+[data-density='compact'] table th {
+  padding-top: var(--row-py);
+  padding-bottom: var(--row-py);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(7, 12, 22, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.36);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.5);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}

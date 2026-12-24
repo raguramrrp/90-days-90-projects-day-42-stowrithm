@@ -1,0 +1,10 @@
+[project]
+name = "stowrithm-backend"
+version = "1.0.0"
+description = "STOWRITHM Intelligent Warehouse Slotting, Inventory Placement & Fulfilment Optimization Platform"
+requires-python = ">=3.11,<3.14"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
